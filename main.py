@@ -164,7 +164,7 @@ def create_answer(
 
     question = session.get(Question, question_id)
 
-    if not author:
+    if not question:
         raise HTTPException(status_code=404, detail="Question not found")
 
     answer = Answer(author_id=author.id, body=data.body, question_id=question_id)
@@ -177,7 +177,7 @@ def create_answer(
 
 @app.get("/questions/{question_id}/answers", response_model=list[Answer])
 def get_answers(question_id: int, session: Session = Depends(get_session)):
-
+    
     answers = session.exec(
         select(Answer)
         .where(Answer.question_id == question_id)
