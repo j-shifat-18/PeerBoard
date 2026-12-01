@@ -1,38 +1,44 @@
-from datetime import datetime, timezone
-from sqlalchemy import Column, JSON, Text
+
 from sqlmodel import SQLModel, Field
+from sqlalchemy import Column, JSON
 
 
 class User(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    name: str
-    email: str = Field(index=True, unique=True)
-    role: str = "student"
+
+    email: str = Field(
+        index=True,
+        unique=True
+    )
+
+    password_hash: str
+    role: str
 
 
 class Question(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
+
     title: str
-    body: str = Field(sa_column=Column(Text))
+    body: str
     course_code: str
-    tags: list[str] = Field(default_factory=list, sa_column=Column(JSON))
+
+    tags: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(JSON)
+    )
+
     author_id: int = Field(foreign_key="user.id")
-
-    accepted_answer_id: int | None = Field(default=None, foreign_key="answer.id")
-
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class Answer(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
 
-    question_id: int = Field(foreign_key="question.id")
-    author_id: int = Field(foreign_key="user.id")
+    body: str
 
-    body: str = Field(sa_column=Column(Text))
+    question_id: int = Field(
+        foreign_key="question.id"
+    )
 
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    author_id: int = Field(
+        foreign_key="user.id"
+    )
